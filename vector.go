@@ -129,7 +129,7 @@ func (vec *Vector) SetSrc(s []byte, copy bool) error {
 	// Get source data address.
 	h := (*byteconv.SliceHeader)(unsafe.Pointer(&vec.src))
 	vec.addr = h.Data
-	vec.selfPtr = uintptr(unsafe.Pointer(vec))
+	vec.selfPtr = vec.ptr()
 	return nil
 }
 
@@ -382,8 +382,20 @@ func (vec *Vector) KeepPtr() {
 }
 
 // Return self pointer of the vector.
+//
+// Nodes keep this pointer as uintptr, so runtime doesn't update it when it moves goroutine's stack to another place.
+// Therefore, vector must never be allocated on the stack. The assignment below never executes, but it forces compiler to
+// allocate vector on the heap (see the same trick in func escapes of reflect package).
 func (vec *Vector) ptr() uintptr {
+	if dummy.b {
+		dummy.vec = vec
+	}
 	return uintptr(unsafe.Pointer(vec))
+}
+
+var dummy struct {
+	b   bool
+	vec *Vector
 }
 
 func (vec *Vector) codec() Codec {

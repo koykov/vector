@@ -47,6 +47,26 @@ func TestVector(t *testing.T) {
 			}
 		}
 	})
+	t.Run("stack move", func(t *testing.T) {
+		var vec Vector
+		_ = vec.SetSrc([]byte("zzz"), false)
+		r, _ := vec.AcquireNode(0)
+		growStack(1 << 10)
+		if r.indirectVector() != &vec {
+			t.FailNow()
+		}
+	})
+}
+
+// Takes about n KB of the stack and thus forces runtime to move goroutine's stack to another place.
+//
+//go:noinline
+func growStack(n int) byte {
+	var buf [1 << 10]byte
+	if n > 0 {
+		buf[n%len(buf)] = growStack(n - 1)
+	}
+	return buf[0]
 }
 
 func BenchmarkVector(b *testing.B) {
