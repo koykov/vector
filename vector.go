@@ -129,7 +129,7 @@ func (vec *Vector) SetSrc(s []byte, copy bool) error {
 	// Get source data address.
 	h := (*byteconv.SliceHeader)(unsafe.Pointer(&vec.src))
 	vec.addr = h.Data
-	vec.selfPtr = uintptr(unsafe.Pointer(vec))
+	vec.selfPtr = vec.ptr()
 	return nil
 }
 
@@ -383,6 +383,7 @@ func (vec *Vector) KeepPtr() {
 
 // Return self pointer of the vector.
 func (vec *Vector) ptr() uintptr {
+	heapEscape(vec)
 	return uintptr(unsafe.Pointer(vec))
 }
 
