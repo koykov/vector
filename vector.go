@@ -382,20 +382,9 @@ func (vec *Vector) KeepPtr() {
 }
 
 // Return self pointer of the vector.
-//
-// Nodes keep this pointer as uintptr, so runtime doesn't update it when it moves goroutine's stack to another place.
-// Therefore, vector must never be allocated on the stack. The assignment below never executes, but it forces compiler to
-// allocate vector on the heap (see the same trick in func escapes of reflect package).
 func (vec *Vector) ptr() uintptr {
-	if dummy.b {
-		dummy.vec = vec
-	}
+	heapEscape(vec)
 	return uintptr(unsafe.Pointer(vec))
-}
-
-var dummy struct {
-	b   bool
-	vec *Vector
 }
 
 func (vec *Vector) codec() Codec {
